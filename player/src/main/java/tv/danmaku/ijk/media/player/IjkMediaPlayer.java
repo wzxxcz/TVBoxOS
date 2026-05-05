@@ -213,7 +213,8 @@ public final class IjkMediaPlayer extends AbstractMediaPlayer {
         synchronized (IjkMediaPlayer.class) {
             if (!mIsNativeInitialized) {
                 native_init();
-                IjkMediaPlayer.native_setDot(dotOpen ? dotPort : 0);
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN)
+                    IjkMediaPlayer.native_setDot(dotOpen ? dotPort : 0);
                 mIsNativeInitialized = true;
             }
         }
@@ -1320,11 +1321,17 @@ public final class IjkMediaPlayer extends AbstractMediaPlayer {
     private static volatile boolean dotOpen = false;
 
     public static void setDotPort(boolean open, int p) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.JELLY_BEAN)
+            return;
+
         dotOpen = open;
         dotPort = p;
     }
 
     public static void toggleDotPort(boolean open) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.JELLY_BEAN)
+            return;
+
         dotOpen = open;
         if (mIsNativeInitialized) {
             native_setDot(dotOpen ? dotPort : 0);
@@ -1339,5 +1346,6 @@ public final class IjkMediaPlayer extends AbstractMediaPlayer {
 
     public static native void native_setReqLevel(int level);
 
+    @TargetApi(Build.VERSION_CODES.JELLY_BEAN)
     public static native void native_setDot(int port);
 }
